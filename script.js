@@ -107,6 +107,10 @@ function conFallbackDeImagen(img, titulo) {
   }, { once: true });
 }
 
+// Pausas de la entrada inicial: se acortan para que se lea como una ola, no como una fila
+const RETRASOS_ENTRADA = [180, 250, 300, 335, 360, 375, 385, 390];
+let primeraCarga = true;
+
 function renderizarProyectos(filtro = 'todos') {
   if (!gridContainer) return;
   gridContainer.innerHTML = '';
@@ -118,6 +122,14 @@ function renderizarProyectos(filtro = 'todos') {
     article.tabIndex = 0;
     article.setAttribute('role', 'button');
     article.setAttribute('aria-label', `${proyecto.titulo}: ver detalle`);
+    // Nombre estable para que View Transitions reconozca la misma tarjeta al filtrar
+    article.style.viewTransitionName = `tarjeta-${proyecto.id}`;
+    if (primeraCarga) {
+      article.classList.add('entrada-inicial');
+      const i = gridContainer.children.length;
+      article.style.setProperty('--delay', `${RETRASOS_ENTRADA[Math.min(i, RETRASOS_ENTRADA.length - 1)]}ms`);
+      article.addEventListener('animationend', () => article.classList.remove('entrada-inicial'), { once: true });
+    }
     article.innerHTML = `
       <div>
         <div class="entry-header">
@@ -145,6 +157,7 @@ function renderizarProyectos(filtro = 'todos') {
     });
     gridContainer.appendChild(article);
   });
+  primeraCarga = false;
 }
 
 filterButtons.forEach(btn => {
@@ -155,7 +168,12 @@ filterButtons.forEach(btn => {
     });
     btn.classList.add('active');
     btn.setAttribute('aria-pressed', 'true');
-    renderizarProyectos(btn.dataset.filter);
+    const filtro = btn.dataset.filter;
+    if (document.startViewTransition) {
+      document.startViewTransition(() => renderizarProyectos(filtro));
+    } else {
+      renderizarProyectos(filtro);
+    }
   });
 });
 
