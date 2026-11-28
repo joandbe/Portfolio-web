@@ -19,6 +19,7 @@ let datosProyectos = [
     resumen: 'Interfaz de análisis espectral en tiempo real que evalúa volumen en amplitud, decibeles aproximados y frecuencia principal mediante micrófono.',
     imagen: 'Voice Transcription.png',
     github: 'https://github.com/joandbe/voice-transcription',
+    demo: 'https://joandbe.github.io/voice-transcription/',
     herramientas: ['Web Audio API', 'Análisis FFT', 'JavaScript']
   },
   {
@@ -30,6 +31,7 @@ let datosProyectos = [
     resumen: 'Entorno modular de procesamiento de audio en tiempo real con control de volumen, filtros biquad y visualización espectral interactiva.',
     imagen: 'Interfaz audio.png',
     github: 'https://github.com/joandbe/Interfaz-audio',
+    demo: 'https://joandbe.github.io/Interfaz-audio/',
     herramientas: ['Max/MSP', 'DSP', 'Audio Patching']
   },
   {
@@ -41,6 +43,7 @@ let datosProyectos = [
     resumen: 'Sistema de síntesis visual interactiva que traduce propiedades lumínicas y cromáticas de imágenes en frecuencias y tonalidades musicales.',
     imagen: 'Sonificador.png',
     github: 'https://github.com/joandbe/Sonificacion-imagenes',
+    demo: 'https://joandbe.github.io/Sonificacion-imagenes/',
     herramientas: ['JavaScript', 'p5.js', 'Web Audio API', 'HTML5']
   },
   {
@@ -52,6 +55,7 @@ let datosProyectos = [
     resumen: 'Plataforma interactiva de entrenamiento auditivo y desafíos temporales para comparar muestras acústicas de diferentes lenguas del mundo.',
     imagen: 'Idiomas.png',
     github: 'https://github.com/joandbe/Idiomas',
+    demo: 'https://joandbe.github.io/Idiomas/',
     herramientas: ['HTML5 Semántico', 'CSS Grid', 'JavaScript Vanilla']
   },
   {
@@ -62,7 +66,7 @@ let datosProyectos = [
     titulo: 'Entrenador Morse',
     resumen: 'Simulador de misiones en código Morse con control físico mediante microcontrolador y pulsadores integrados.',
     imagen: 'morse.png',
-    github: 'https://github.com/joandbe',
+    github: 'https://github.com/joandbe/Morse',
     herramientas: ['Arduino', 'Web Serial', 'Hardware']
   },
   {
@@ -73,7 +77,7 @@ let datosProyectos = [
     titulo: 'Lámpara Interactiva',
     resumen: 'Sistema lumínico controlado por hardware y web que traduce entradas de audio y micrófono en patrones dinámicos de LEDs direccionables.',
     imagen: 'lampara.png',
-    github: 'https://github.com/joandbe',
+    github: 'https://github.com/joandbe/Lampara-Interactiva-',
     herramientas: ['Arduino', 'WS2812B', 'Web Audio API']
   },
   {
@@ -84,13 +88,24 @@ let datosProyectos = [
     titulo: 'AR.js Experience',
     resumen: 'Prototipo de realidad aumentada basada en web para visualización espacial e interacción con modelos 3D.',
     imagen: 'arjs.png',
-    github: 'https://github.com/joandbe',
+    github: 'https://github.com/joandbe/ar.js',
     herramientas: ['WebAR', 'AR.js', 'Three.js']
   }
 ];
 
 const gridContainer = document.getElementById('proyectos-grid');
 const filterButtons = document.querySelectorAll('.filter-btn');
+
+// Si una imagen no existe, muestra un marcador con el título en vez del ícono roto
+function conFallbackDeImagen(img, titulo) {
+  if (!img) return;
+  img.addEventListener('error', () => {
+    const marcador = document.createElement('div');
+    marcador.className = 'thumb-fallback';
+    marcador.textContent = titulo;
+    img.replaceWith(marcador);
+  }, { once: true });
+}
 
 function renderizarProyectos(filtro = 'todos') {
   if (!gridContainer) return;
@@ -100,6 +115,9 @@ function renderizarProyectos(filtro = 'todos') {
   filtrados.forEach(proyecto => {
     const article = document.createElement('article');
     article.className = 'project-entry';
+    article.tabIndex = 0;
+    article.setAttribute('role', 'button');
+    article.setAttribute('aria-label', `${proyecto.titulo}: ver detalle`);
     article.innerHTML = `
       <div>
         <div class="entry-header">
@@ -117,15 +135,26 @@ function renderizarProyectos(filtro = 'todos') {
         <span class="mono-tag accent-text">VER DETALLE →</span>
       </div>
     `;
-    article.addEventListener('click', () => abrirModalProyecto(proyecto));
+    conFallbackDeImagen(article.querySelector('.entry-thumb-box img'), proyecto.titulo);
+    article.addEventListener('click', () => abrirModalProyecto(proyecto, article));
+    article.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        abrirModalProyecto(proyecto, article);
+      }
+    });
     gridContainer.appendChild(article);
   });
 }
 
 filterButtons.forEach(btn => {
   btn.addEventListener('click', () => {
-    filterButtons.forEach(b => b.classList.remove('active'));
+    filterButtons.forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     renderizarProyectos(btn.dataset.filter);
   });
 });
@@ -188,29 +217,81 @@ if (themeBtn) {
 aplicarTema('auto');
 
 const modalProyecto = document.getElementById('proyecto-modal');
+const cerrarModalBtn = document.getElementById('cerrar-modal-btn');
+let elementoQueAbrioModal = null;
 
-function abrirModalProyecto(p) {
+function abrirModalProyecto(p, origen) {
   if (!modalProyecto) return;
+  elementoQueAbrioModal = origen || document.activeElement;
   document.getElementById('modal-codigo').textContent = p.codigo;
   document.getElementById('modal-categoria').textContent = p.categoriaLabel;
   document.getElementById('modal-titulo').textContent = p.titulo;
   document.getElementById('modal-descripcion').textContent = p.resumen;
-  document.getElementById('modal-imagen-container').innerHTML = `<img src="${p.imagen}" alt="${p.titulo}">`;
+
+  const contenedorImagen = document.getElementById('modal-imagen-container');
+  contenedorImagen.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = p.imagen;
+  img.alt = p.titulo;
+  contenedorImagen.appendChild(img);
+  conFallbackDeImagen(img, p.titulo);
+
   document.getElementById('modal-github-link').href = p.github;
+  const demoLink = document.getElementById('modal-demo-link');
+  if (demoLink) {
+    if (p.demo) {
+      demoLink.href = p.demo;
+      demoLink.hidden = false;
+    } else {
+      demoLink.hidden = true;
+    }
+  }
   document.getElementById('modal-herramientas').innerHTML = p.herramientas.map(h => `<li>${h}</li>`).join('');
+
   modalProyecto.classList.add('open');
+  modalProyecto.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-abierto');
+  if (cerrarModalBtn) cerrarModalBtn.focus();
 }
 
-const cerrarModalBtn = document.getElementById('cerrar-modal-btn');
-if (cerrarModalBtn) {
-  cerrarModalBtn.addEventListener('click', () => modalProyecto.classList.remove('open'));
+function cerrarModalProyecto() {
+  if (!modalProyecto || !modalProyecto.classList.contains('open')) return;
+  modalProyecto.classList.remove('open');
+  modalProyecto.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-abierto');
+  if (elementoQueAbrioModal && document.body.contains(elementoQueAbrioModal)) {
+    elementoQueAbrioModal.focus();
+  }
 }
+
+if (cerrarModalBtn) cerrarModalBtn.addEventListener('click', cerrarModalProyecto);
+
 if (modalProyecto) {
   modalProyecto.addEventListener('click', (e) => {
-    if (e.target === modalProyecto) modalProyecto.classList.remove('open');
+    if (e.target === modalProyecto) cerrarModalProyecto();
+  });
+
+  // Mantiene el foco del teclado dentro del modal mientras está abierto
+  modalProyecto.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const enfocables = [...modalProyecto.querySelectorAll('button, a[href]:not([hidden])')];
+    if (!enfocables.length) return;
+    const primero = enfocables[0];
+    const ultimo = enfocables[enfocables.length - 1];
+    if (e.shiftKey && document.activeElement === primero) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && document.activeElement === ultimo) {
+      e.preventDefault();
+      primero.focus();
+    }
   });
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') cerrarModalProyecto();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   renderizarProyectos();
-});
+});

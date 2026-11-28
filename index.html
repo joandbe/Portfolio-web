@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
 </head>
 <body>
 
@@ -58,8 +57,8 @@
     <div class="hero-editorial">
       <div class="hero-content-overlay">
         <h1 class="hero-title">
-          Taller de <em>Diseño de Interfaces</em> &amp;<br>
-          Prototipado físico y digital.
+          Taller de <em>Diseño de Interfaces</em><br>
+          &amp; prototipado físico y digital.
         </h1>
         <p class="hero-lead">
           Catálogo curado de proyectos de diseño web, programación y desarrollo de audio/hardware.
@@ -77,10 +76,10 @@
         </div>
       </div>
 
-      <div class="filter-bar" role="tablist">
-        <button class="filter-btn active" data-filter="todos">TODOS</button>
-        <button class="filter-btn" data-filter="web">WEB &amp; INTERFACES</button>
-        <button class="filter-btn" data-filter="audio">AUDIO &amp; PROCESAMIENTO</button>
+      <div class="filter-bar" role="group" aria-label="Filtrar proyectos por categoría">
+        <button class="filter-btn active" data-filter="todos" aria-pressed="true">TODOS</button>
+        <button class="filter-btn" data-filter="web" aria-pressed="false">WEB &amp; INTERFACES</button>
+        <button class="filter-btn" data-filter="audio" aria-pressed="false">AUDIO &amp; PROCESAMIENTO</button>
       </div>
 
       <div id="proyectos-grid" class="editorial-grid"></div>
@@ -110,7 +109,7 @@
     </div>
   </footer>
 
-  <div id="proyecto-modal" class="modal-backdrop" aria-hidden="true" role="dialog">
+  <div id="proyecto-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-panel">
       <div class="modal-top-bar">
         <span id="modal-codigo" class="mono-tag">OBRA-01</span>
@@ -127,6 +126,7 @@
             <ul id="modal-herramientas" class="specs-list"></ul>
           </div>
           <div class="modal-actions">
+            <a id="modal-demo-link" href="#" target="_blank" rel="noopener noreferrer" class="demo-link" hidden>ABRIR DEMO EN VIVO ↗</a>
             <a id="modal-github-link" href="#" target="_blank" rel="noopener noreferrer" class="editorial-link">VER REPOSITORIO EN GITHUB ↗</a>
           </div>
         </div>
