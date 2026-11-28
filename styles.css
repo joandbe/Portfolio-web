@@ -7,6 +7,14 @@
   --border-line: #D8D2C5;
   --border-strong: #1A1A1A;
 
+  /* Tarjetas oscuras cálidas (paleta 3) */
+  --card-bg: #2A2522;
+  --card-thumb: #171412;
+  --card-ink: #FBF9F5;
+  --card-muted: #B5ABA2;
+  --card-border: #3D3530;
+  --card-accent: #D98A6C;
+
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -22,6 +30,13 @@
   --accent-terracotta: #D47A5C;
   --border-line: #2A2A2A;
   --border-strong: #FBF9F5;
+
+  --card-bg: #1E1A18;
+  --card-thumb: #0F0D0C;
+  --card-ink: #FBF9F5;
+  --card-muted: #A39E93;
+  --card-border: #322B27;
+  --card-accent: #D98A6C;
 }
 
 *, *::before, *::after {
@@ -290,9 +305,10 @@ body {
 }
 
 .project-entry {
-  border: 1px solid var(--border-line);
+  border: 1px solid var(--card-border);
   padding: 1.5rem;
-  background-color: var(--bg-ivory);
+  background-color: var(--card-bg);
+  color: var(--card-ink);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -301,7 +317,15 @@ body {
 }
 
 .project-entry:hover {
-  border-color: var(--accent-terracotta);
+  border-color: var(--card-accent);
+}
+
+.project-entry .mono-tag {
+  color: var(--card-muted);
+}
+
+.project-entry .accent-text {
+  color: var(--card-accent);
 }
 
 .project-entry:nth-child(odd) { grid-column: span 7; }
@@ -316,8 +340,8 @@ body {
 .entry-thumb-box {
   width: 100%;
   height: 220px;
-  background-color: var(--surface-warm);
-  border: 1px solid var(--border-line);
+  background-color: var(--card-thumb);
+  border: 1px solid var(--card-border);
   margin-bottom: 1.25rem;
   overflow: hidden;
 }
@@ -340,7 +364,7 @@ body {
 }
 
 .entry-summary {
-  color: var(--ink-muted);
+  color: var(--card-muted);
   font-size: 0.9rem;
   margin-bottom: 1.25rem;
 }
@@ -350,16 +374,16 @@ body {
   justify-content: space-between;
   align-items: center;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-line);
+  border-top: 1px solid var(--card-border);
 }
 
 .tech-pill {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid var(--border-line);
+  border: 1px solid var(--card-border);
   margin-right: 0.3rem;
-  color: var(--ink-charcoal);
+  color: var(--card-ink);
 }
 
 .site-footer {
@@ -445,11 +469,19 @@ body {
   gap: 2rem;
 }
 
+.modal-visual {
+  background-color: var(--card-thumb);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .modal-visual img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 1px solid var(--border-line);
 }
 
 .modal-title {
@@ -557,14 +589,14 @@ body.modal-abierto {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 1.25rem;
-  color: var(--ink-muted);
+  color: var(--card-muted);
   text-align: center;
 }
 
 .modal-visual .thumb-fallback {
   min-height: 220px;
-  border: 1px solid var(--border-line);
-  background-color: var(--surface-warm);
+  border: 1px solid var(--card-border);
+  background-color: var(--card-thumb);
 }
 
 /* ==========================================
