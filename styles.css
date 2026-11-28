@@ -576,6 +576,22 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.modal-anatomia {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-line);
+}
+
+.modal-anatomia[hidden] { display: none; }
+
+.modal-anatomia iframe {
+  display: block;
+  width: 100%;
+  height: 640px;
+  margin-top: 0.75rem;
+  border: 0;
+  background: transparent;
+}
+
 .modal-actions {
   margin-top: 1.5rem;
   padding-top: 1.5rem;

@@ -90,6 +90,7 @@ let datosProyectos = [
     titulo: 'Lámpara Interactiva',
     resumen: 'Sistema lumínico controlado por hardware y web que traduce entradas de audio y micrófono en patrones dinámicos de LEDs direccionables.',
     imagen: 'lampara.png',
+    anatomia: 'lampara-anatomia.html',
     github: 'https://github.com/joandbe/Lampara-Interactiva-',
     herramientas: ['Arduino', 'WS2812B', 'Web Audio API']
   },
@@ -204,6 +205,11 @@ function aplicarTema(modo) {
   
   if (themeBtn) themeBtn.setAttribute('data-mode', modo);
 
+  const temaAntes = document.documentElement.getAttribute('data-theme');
+  queueMicrotask(() => {
+    if (anatomiaActual && document.documentElement.getAttribute('data-theme') !== temaAntes) mostrarAnatomia(anatomiaActual);
+  });
+
   if (modo === 'auto') {
     const hora = new Date().getHours();
     if (hora >= 20 || hora < 5) {
@@ -279,6 +285,7 @@ function abrirModalProyecto(p, origen) {
     }
   }
   document.getElementById('modal-herramientas').innerHTML = p.herramientas.map(h => `<li>${h}</li>`).join('');
+  mostrarAnatomia(p.anatomia);
 
   modalProyecto.classList.add('open');
   modalProyecto.setAttribute('aria-hidden', 'false');
@@ -286,8 +293,40 @@ function abrirModalProyecto(p, origen) {
   if (cerrarModalBtn) cerrarModalBtn.focus();
 }
 
+// Figura interactiva "Cómo funciona" (solo en proyectos que la tienen)
+const anatomia = document.getElementById('modal-anatomia');
+const anatomiaFrame = document.getElementById('modal-anatomia-frame');
+let anatomiaActual = null;
+
+function temaResuelto() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro';
+}
+
+function mostrarAnatomia(archivo) {
+  anatomiaActual = archivo || null;
+  if (!anatomia || !anatomiaFrame) return;
+  if (!archivo) {
+    anatomia.hidden = true;
+    anatomiaFrame.removeAttribute('src');
+    return;
+  }
+  anatomia.hidden = false;
+  anatomiaFrame.style.height = '';
+  anatomiaFrame.src = `${archivo}?tema=${temaResuelto()}`;
+}
+
+window.addEventListener('message', (e) => {
+  if (!anatomiaFrame || e.source !== anatomiaFrame.contentWindow || !e.data) return;
+  if (e.data.tipo === 'anatomia-altura' && Number.isFinite(e.data.alto)) {
+    anatomiaFrame.style.height = `${Math.min(e.data.alto, 2000)}px`;
+  } else if (e.data.tipo === 'anatomia-cerrar') {
+    cerrarModalProyecto();
+  }
+});
+
 function cerrarModalProyecto() {
   if (!modalProyecto || !modalProyecto.classList.contains('open')) return;
+  mostrarAnatomia(null);
   modalProyecto.classList.remove('open');
   modalProyecto.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-abierto');
