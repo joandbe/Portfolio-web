@@ -1,5 +1,18 @@
 let datosProyectos = [
   {
+    id: 'carmenere',
+    codigo: 'PROYECTO-09',
+    categoria: 'web',
+    categoriaLabel: 'WEB & INTERFACES',
+    titulo: 'El Redescubrimiento del Carménère',
+    resumen: 'Experiencia de realidad virtual en el navegador sobre la cepa que Chile conservó tras la filoxera. Se recorre una bodega con expedientes interactivos, audio espacial 8D y un recorrido guiado de 60 segundos. Proyecto para el concurso Chile Re-Descubre.',
+    imagen: 'carmenere.jpg',
+    github: 'https://github.com/joandbe/Carmenere-VR',
+    demo: 'https://joandbe.github.io/Carmenere-VR/',
+    herramientas: ['A-Frame', 'Realidad Virtual', 'Web Audio API'],
+    destacado: true
+  },
+  {
     id: 'electrodomestico',
     codigo: 'PROYECTO-01',
     categoria: 'web',
@@ -7,7 +20,7 @@ let datosProyectos = [
     titulo: 'Interfaz Electrodoméstico',
     resumen: 'Sistema de control y visualización para dispositivo electrodoméstico con diseño de paneles interactivos de control e interfaces de usuario físicas.',
     imagen: 'interfaz electrodomestico.png',
-    github: 'https://github.com/joandbe',
+    github: 'https://github.com/joandbe/T.-Interfaces',
     herramientas: ['Arduino', 'Prototipado', 'Interfaz']
   },
   {
@@ -87,10 +100,11 @@ let datosProyectos = [
     categoriaLabel: 'WEB & INTERFACES',
     titulo: 'AR.js Experience',
     resumen: 'Prototipo de realidad aumentada basada en web para visualización espacial e interacción con modelos 3D.',
-    imagen: 'arjs.png',
+    imagen: 'arjs.jpg',
     github: 'https://github.com/joandbe/ar.js',
     herramientas: ['WebAR', 'AR.js', 'Three.js']
   }
+
 ];
 
 const gridContainer = document.getElementById('proyectos-grid');
@@ -108,7 +122,7 @@ function conFallbackDeImagen(img, titulo) {
 }
 
 // Pausas de la entrada inicial: se acortan para que se lea como una ola, no como una fila
-const RETRASOS_ENTRADA = [180, 250, 300, 335, 360, 375, 385, 390];
+const RETRASOS_ENTRADA = [260, 390, 490, 565, 620, 655, 675, 685, 690];
 let primeraCarga = true;
 
 function renderizarProyectos(filtro = 'todos') {
@@ -118,7 +132,7 @@ function renderizarProyectos(filtro = 'todos') {
 
   filtrados.forEach(proyecto => {
     const article = document.createElement('article');
-    article.className = 'project-entry';
+    article.className = proyecto.destacado ? 'project-entry destacada' : 'project-entry';
     article.tabIndex = 0;
     article.setAttribute('role', 'button');
     article.setAttribute('aria-label', `${proyecto.titulo}: ver detalle`);
