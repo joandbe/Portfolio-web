@@ -1,6 +1,7 @@
 let datosProyectos = [
   {
     id: 'carmenere',
+    video: 'videos/carmenere.mp4',
     codigo: 'PROYECTO-09',
     categoria: 'web',
     categoriaLabel: 'WEB & INTERFACES',
@@ -14,6 +15,7 @@ let datosProyectos = [
   },
   {
     id: 'electrodomestico',
+    video: 'videos/electrodomestico.mp4',
     codigo: 'PROYECTO-01',
     categoria: 'web',
     categoriaLabel: 'WEB & INTERFACES',
@@ -25,6 +27,7 @@ let datosProyectos = [
   },
   {
     id: 'transcripcion',
+    video: 'videos/transcripcion.mp4',
     codigo: 'PROYECTO-02',
     categoria: 'audio',
     categoriaLabel: 'AUDIO & PROCESAMIENTO',
@@ -49,6 +52,7 @@ let datosProyectos = [
   },
   {
     id: 'sonificador',
+    video: 'videos/sonificador.mp4',
     codigo: 'PROYECTO-04',
     categoria: 'audio',
     categoriaLabel: 'AUDIO & PROCESAMIENTO',
@@ -61,6 +65,7 @@ let datosProyectos = [
   },
   {
     id: 'idiomas',
+    video: 'videos/idiomas.mp4',
     codigo: 'PROYECTO-05',
     categoria: 'web',
     categoriaLabel: 'WEB & INTERFACES',
@@ -73,6 +78,7 @@ let datosProyectos = [
   },
   {
     id: 'morse',
+    video: 'videos/morse.mp4',
     codigo: 'PROYECTO-06',
     categoria: 'web',
     categoriaLabel: 'WEB & INTERFACES',
@@ -84,6 +90,7 @@ let datosProyectos = [
   },
   {
     id: 'lampara',
+    video: 'videos/lampara.mp4',
     codigo: 'PROYECTO-07',
     categoria: 'audio',
     categoriaLabel: 'AUDIO & PROCESAMIENTO',
@@ -96,6 +103,7 @@ let datosProyectos = [
   },
   {
     id: 'arjs',
+    video: 'videos/arjs.mp4',
     codigo: 'PROYECTO-08',
     categoria: 'web',
     categoriaLabel: 'WEB & INTERFACES',
@@ -268,11 +276,27 @@ function abrirModalProyecto(p, origen) {
 
   const contenedorImagen = document.getElementById('modal-imagen-container');
   contenedorImagen.innerHTML = '';
-  const img = document.createElement('img');
-  img.src = p.imagen;
-  img.alt = p.titulo;
-  contenedorImagen.appendChild(img);
-  conFallbackDeImagen(img, p.titulo);
+  if (p.video) {
+    // Grabación del proyecto en uso: en bucle y sin sonido; con "reducir movimiento" no arranca sola
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const video = document.createElement('video');
+    video.src = p.video;
+    video.poster = p.imagen;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.autoplay = !quieto;
+    video.controls = quieto;
+    video.preload = 'metadata';
+    video.setAttribute('aria-label', `Grabación de ${p.titulo} en uso`);
+    contenedorImagen.appendChild(video);
+  } else {
+    const img = document.createElement('img');
+    img.src = p.imagen;
+    img.alt = p.titulo;
+    contenedorImagen.appendChild(img);
+    conFallbackDeImagen(img, p.titulo);
+  }
 
   document.getElementById('modal-github-link').href = p.github;
   const demoLink = document.getElementById('modal-demo-link');
@@ -327,6 +351,8 @@ window.addEventListener('message', (e) => {
 function cerrarModalProyecto() {
   if (!modalProyecto || !modalProyecto.classList.contains('open')) return;
   mostrarAnatomia(null);
+  const videoAbierto = modalProyecto.querySelector('.modal-visual video');
+  if (videoAbierto) videoAbierto.pause();
   modalProyecto.classList.remove('open');
   modalProyecto.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-abierto');

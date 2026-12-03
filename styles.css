@@ -556,6 +556,15 @@ body {
   justify-content: center;
 }
 
+.modal-visual video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  background-color: var(--card-thumb);
+}
+
 .modal-visual img {
   display: block;
   width: 100%;
